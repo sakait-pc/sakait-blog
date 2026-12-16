@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import { unified } from '@astrojs/markdown-remark';
 import rehypeExternalLinks from 'rehype-external-links';
 
 // https://astro.build/config
@@ -22,16 +23,18 @@ export default defineConfig({
   ],
 
   markdown: {
-    // 既存のrehypeプラグインを活用
-    rehypePlugins: [
-      [
-        rehypeExternalLinks,
-        {
-          target: '_blank',
-          rel: ['noopener', 'noreferrer'],
-        },
+    // Astro 7の既定のSätteriはrehypeプラグインを動かさないので、unifiedを使う
+    processor: unified({
+      rehypePlugins: [
+        [
+          rehypeExternalLinks,
+          {
+            target: '_blank',
+            rel: ['noopener', 'noreferrer'],
+          },
+        ],
       ],
-    ],
+    }),
     // シンタックスハイライト（オプション）
     shikiConfig: {
       theme: 'github-dark',
