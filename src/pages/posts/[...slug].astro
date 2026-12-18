@@ -1,17 +1,14 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts');
-  return posts.map((post) => {
-    const urlPath = post.id.replace(/\.(md|mdx)$/, '');
-    return {
-      params: { slug: urlPath },
-      props: { post },
-    };
-  });
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
 }
 
 type Props = {
@@ -19,19 +16,17 @@ type Props = {
 };
 
 const { post } = Astro.props;
-const { Content } = await post.render();
+const { Content } = await render(post);
 
-const urlPath = post.id.replace(/\.(md|mdx)$/, '');
-
-// GitHub履歴URL
-const historyUrl = `https://github.com/sakait-pc/sakait-blog/commits/main/src/content/posts/${post.id}`;
+// GitHub履歴URL（filePathはサイトのルートからのパス。例: src/content/posts/Notion/foo.mdx）
+const historyUrl = `https://github.com/sakait-pc/sakait-blog/commits/main/${post.filePath}`;
 ---
 
 <Layout title={post.data.title}>
   <article>
     <header>
       <h1 class="entry-title">
-        <a href={`/posts/${urlPath}/`} class="entry-title-link">{post.data.title}</a>
+        <a href={`/posts/${post.id}/`} class="entry-title-link">{post.data.title}</a>
       </h1>
       <div>
         <div><small>Date: {post.data.date}</small></div>
